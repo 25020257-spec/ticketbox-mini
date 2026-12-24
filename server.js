@@ -1,4 +1,4 @@
-const events = [
+let events = [
     {
         id: "evt_001",
         name: "Workshop Lập Trình Web Hiện Đại",
@@ -64,7 +64,45 @@ app.post("/events", (req, res) => {
     events.push(newEvent);
     return res.status(201).json(newEvent);
 }
-
+)
+app.put("/events/:id", (req, res) => {
+    const found = events.find((event) => event.id === req.params.id)
+    if (!found) { return res.status(404).json({ "error": "notFound" }) }
+    const id = req.body.id;
+    const name = req.body.name
+    const startTime = req.body.startTime
+    const endTime = req.body.endTime
+    const location = req.body.location
+    const status = req.body.status
+    if (!id || !name || !startTime || !endTime || !location || !status) { return res.status(400).json({ "error": "Check the data put " }) }
+    found.id = id
+    found.name = name
+    found.startTime = startTime
+    found.endTime = endTime
+    found.location = location
+    found.status = status
+    return res.status(201).json(found)
+})
+app.delete("/events/:id", (req, res) => {
+    const found = events.find((event) => event.id === req.params.id)
+    if (!found) { return res.status(404).json({ "error": "notFound" }) }
+    events = events.filter((event) => event.id !== req.params.id)
+    res.status(204).send()
+})
+app.get("/boom", (req, res) => {
+    throw new Error("test")
+})
+app.use((req, res, next) => {
+    console.log("404NotFound")
+    return res.status(404).json({ error: "NotFound" })
+})
+app.use((err, req, res, next) => {
+    console.error(err)
+    return res.status(500).json({
+        error: 'InternalServerError',
+        message: err.message
+    })
+}
 )
 app.listen(3000, () => {                 // cho server bắt đầu nghe ở cổng 3000
     console.log("Server chạy ở http://localhost:3000");
