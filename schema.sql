@@ -1,0 +1,70 @@
+
+CREATE DATABASE IF NOT EXISTS ticketbox CHARACTER SET utf8mb4;
+USE ticketbox;
+DROP TABLE IF EXISTS order_items;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS seats;
+DROP TABLE IF EXISTS events;
+DROP TABLE IF EXISTS users;
+CREATE TABLE users (
+  user_id INT AUTO_INCREMENT PRIMARY KEY,
+  user_name VARCHAR(100) NOT NULL,
+  email VARCHAR(255) NOT NULL UNIQUE,
+  phone_number VARCHAR(15) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE events (
+  event_id INT AUTO_INCREMENT PRIMARY KEY,
+  event_title VARCHAR(100) NOT NULL,
+  location VARCHAR(255) NOT NULL ,
+  start_at DATETIME NOT NULL,
+  end_at DATETIME NOT NULL
+);
+CREATE TABLE seats (
+  seat_id INT AUTO_INCREMENT PRIMARY KEY,
+  event_id INT NOT NULL,
+  seat_code VARCHAR(100) NOT NULL ,
+  status ENUM('AVAILABLE','HELD','SOLD') DEFAULT 'AVAILABLE' NOT NULL,
+  price INT NOT NULL,
+  version INT NOT NULL DEFAULT 0
+);
+ALTER TABLE seats
+ADD CONSTRAINT uq_seats_code_event UNIQUE (event_id, seat_code);
+ALTER TABLE seats
+ADD CONSTRAINT fk_seats_event
+FOREIGN KEY (event_id) REFERENCES events(event_id)
+ON DELETE RESTRICT
+ON UPDATE CASCADE;
+CREATE TABLE orders (
+  order_id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  status ENUM('PENDING','PAID','CANCELED') DEFAULT 'PENDING',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  total_amount INT NOT NULL
+);
+ALTER TABLE orders
+ADD CONSTRAINT fk_orders_user
+FOREIGN KEY (user_id) REFERENCES users(user_id)
+ON DELETE RESTRICT
+ON UPDATE CASCADE;
+CREATE TABLE order_items (
+  item_id INT NOT NULL,
+  seat_id INT NOT NULL,
+  order_id INT NOT NULL,    
+  price INT NOT NULL,
+  PRIMARY KEY (order_id, seat_id)
+);
+ALTER TABLE order_items
+ADD CONSTRAINT fk_items_seat
+    FOREIGN KEY (seat_id) REFERENCES seats(seat_id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE;
+ALTER TABLE order_items
+ADD CONSTRAINT fk_items_order
+    FOREIGN KEY (order_id) REFERENCES orders(order_id)
+    ON DELETE RESTRICT
+    ON UPDATE CASCADE;
+
+
+
