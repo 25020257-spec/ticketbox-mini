@@ -32,10 +32,23 @@ function removeEvent(req, res) {
     }
     return res.status(200).json(result.data);
 }
+async function getSeatsByEvent(req, res, next) {
+    try {
+        const eventId = Number(req.params.event_id);
+        const seats = await eventService.getSeatsByEvent(eventId);
+        if (seats.length === 0) {
+            return res.status(404).json({ error: "Không tìm thấy" });
+        }
+        res.json(seats);
+    } catch (err) {
+        next(err);
+    }
+}
 
 module.exports = {
     listEvents,
     addEvent,
     editEvent,
     removeEvent,
+    getSeatsByEvent
 };

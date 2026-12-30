@@ -1,3 +1,4 @@
+const pool = require("../db")
 let events = [
     {
         id: "evt_001",
@@ -80,4 +81,10 @@ function deleteEvent(id) {
     events = events.filter((event) => event.id !== id)
     return { data: foundDelete }
 }
-module.exports = { getEvents, getEventById, updateEvent, createEvent, deleteEvent }
+async function getSeatsByEvent(event_id) {
+    const [seats] = await pool.execute(
+        "SELECT * FROM seats WHERE event_id=?", [event_id]
+    );
+    return seats;
+}
+module.exports = { getEvents, getEventById, updateEvent, createEvent, deleteEvent, getSeatsByEvent }

@@ -5,7 +5,8 @@ const eventController = require("../controllers/events.controllers")
 Router.get('/', (req, res) => {
     eventController.listEvents(req, res)
 });
-Router.get("/:id", (req, res) => {
+Router.get("/:event_id", (req, res, next) => {
+    eventController.getSeatsByEvent(req, res, next)
 
 })
 // POST
